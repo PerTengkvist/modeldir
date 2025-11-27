@@ -1,0 +1,14 @@
+{
+  "lastUpdated": "2025-11-27 @ 11:28:00",
+  "baselines": {
+    "abc123_v0.1.0": {}
+  },
+  "branches": {
+    "abc123_es0001": {}
+  },
+  "latest": {},
+  "releases": {
+    "abc123_v1.0.0": {},
+    "abc123_v1.1.0": {}
+  }
+}

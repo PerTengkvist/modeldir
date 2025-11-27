@@ -1,0 +1,14 @@
+{
+  "name": "model-directory",
+  "version": "1.0.0",
+  "description": "Model Directory Web Interface",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "generate": "node generate-structure.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
+

@@ -1,0 +1,83 @@
+!INC Local Scripts.EAConstants-VBScript
+
+' Project Browser Script: OpenRelativeDoc
+' Högerklicka på ett Artifact i Project Browser -> Scripts -> OpenRelativeDoc
+
+sub OpenRelativeDoc
+
+    dim treeType
+    treeType = Repository.GetTreeSelectedItemType()
+
+    if treeType <> otElement then
+        Session.Prompt "Välj ett Artifact i Project Browser först.", promptOK
+        exit sub
+    end if
+
+    dim elem
+    set elem = Repository.GetTreeSelectedObject()
+
+    ' (valfritt) säkerställ att det är ett Artifact
+    ' if elem.Type <> "Artifact" then
+    '     Session.Prompt "Det valda elementet är inte ett Artifact.", promptOK
+    '     exit sub
+    ' end if
+
+    ' Hämta relativ sökväg från tagged value (t.ex. "RelHtml")
+    dim relPath
+    relPath = GetTaggedValue(elem, "RelHtml")
+    if relPath = "" then
+        ' fallback: prova "RelDoc"
+        relPath = GetTaggedValue(elem, "RelDoc")
+    end if
+
+    if relPath = "" then
+        Session.Prompt "Ingen tagged value 'RelHtml' eller 'RelDoc' hittades på elementet.", promptOK
+        exit sub
+    end if
+
+    ' Basera på .qea-filens katalog
+    dim projFile, projDir, fullPath
+    projFile = Repository.GetFilePath()  ' t.ex. C:\git\my-repo\model\mymodel.qea
+
+    if projFile = "" then
+        Session.Prompt "Projektet är inte filbaserat (.qea/.eap), kan inte räkna ut relativ sökväg.", promptOK
+        exit sub
+    end if
+
+    projDir = Left(projFile, InStrRev(projFile, "\"))  ' C:\git\my-repo\model\
+
+    ' Om du vill att sökvägen ska vara relativ till repo-roten istället för model/-mappen
+    ' kan du gå upp en nivå:
+    ' projDir = Left(projDir, InStrRev(Left(projDir, Len(projDir)-1), "\"))
+
+    ' Bygg fullständig sökväg (normalisera / -> \)
+    relPath = Replace(relPath, "/", "\")
+    fullPath = projDir & relPath
+
+    ' Kolla om filen finns
+    dim fso
+    set fso = CreateObject("Scripting.FileSystemObject")
+    if not fso.FileExists(fullPath) then
+        Session.Prompt "Filen hittades inte: " & fullPath, promptOK
+        exit sub
+    end if
+
+    ' Öppna i systemets förvalda program
+    dim shell
+    set shell = CreateObject("WScript.Shell")
+    shell.Run """" & fullPath & """", 1, false
+
+end sub
+
+
+' Hjälpfunktion: hämta tagged value med visst namn (case-insensitive)
+function GetTaggedValue(elem, name)
+    dim tv
+    GetTaggedValue = ""
+    for each tv in elem.TaggedValues
+        if LCase(tv.Name) = LCase(name) then
+            GetTaggedValue = tv.Value
+            exit function
+        end if
+    next
+end function
